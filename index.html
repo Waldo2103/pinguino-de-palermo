@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Pingüino de Palermo · Carta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Lobster&family=Oswald:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bodegón porteño, cálido y con oficio; nada de cafetería moderna.
+   IDEA: las pizarras fileteadas de la fachada (negro, letras crema y oro, marco celeste con rayitas blancas).
+   PICTURE: cartel fileteado con el pingüino del logo y la cinta "Acá se morfa muy bien".
+   COLOUR and TYPE: pared amarilla, pizarra negra, oro, celeste y blanco; Rye para títulos, Lobster para el cursivo, Oswald para platos, Source Sans para textos.
+   LAYOUT: cartel arriba, barra fija de idioma/fotos/búsqueda, secciones como pizarras. */
+:root{color-scheme:light dark;
+ --wall:light-dark(#ffffff,#121210);--wall2:light-dark(#ffffff,#121210);
+ --board:#141412;--board2:#1d1d1a;--cream:#f6ecc9;--gold:#e2b23a;--gold2:#b7861f;
+ --blue:#3a8fd9;--sky:#74b9ea;--red:#c8302c;--green:#4d8a63;--muted:#bdb498;--ink:light-dark(#1a1710,#f6ecc9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:132px}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.hero{padding:clamp(18px,4vw,40px) max(4vw,12px) 18px;display:grid;justify-items:center;gap:10px;background:linear-gradient(var(--wall),var(--wall2))}
+.hero svg{width:min(760px,100%);height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
+.addr{font:500 15px/1.3 Oswald,sans-serif;letter-spacing:.02em;text-align:center;color:var(--ink)}
+.addr b{font-family:Lobster,cursive;font-weight:400;font-size:19px;letter-spacing:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--board);color:var(--cream);border-bottom:3px solid var(--blue);box-shadow:0 2px 0 #fff inset,0 6px 14px rgba(0,0,0,.25)}
+.row{display:flex;gap:8px;align-items:center;padding:8px max(4vw,12px);flex-wrap:wrap;max-width:1240px;margin:auto}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.langs button{min-height:44px;min-width:44px;padding:0 6px;display:grid;place-items:center;border:1px solid #3c3a33;background:var(--board2);color:var(--cream);border-radius:8px;font:600 14px Oswald,sans-serif;letter-spacing:.04em}
+.langs svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.langs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}.langs button[aria-pressed=false] svg{opacity:.8}
+.tog{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #3c3a33;background:var(--board2);color:var(--cream);font:500 15px Oswald,sans-serif}
+.tog i{width:34px;height:20px;border-radius:20px;background:#4a473e;position:relative;transition:.2s}
+.tog i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--cream);transition:.2s}
+.tog[aria-pressed=true] i{background:var(--sky)}.tog[aria-pressed=true] i::after{left:16px}
+.search{flex:1 1 200px;display:flex}
+.search input{width:100%;min-height:40px;font:16px "Source Sans 3",sans-serif;padding:0 12px;border-radius:8px;border:1px solid #3c3a33;background:#fffdf3;color:#1a1710}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:0 max(4vw,12px) 10px;max-width:1240px;margin:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats a{flex:none;color:var(--cream);text-decoration:none;font:500 14px Oswald,sans-serif;letter-spacing:.03em;padding:7px 12px;border-radius:20px;border:1px solid #3c3a33;white-space:nowrap}
+.cats a.on{background:var(--cream);color:var(--board)}
+.ctl{display:inline-flex;align-items:center;gap:4px;flex:none}
+.ctl button,.opt{min-width:36px;height:36px;border-radius:18px;border:2px solid var(--gold);background:transparent;color:var(--gold);font:600 20px/1 Oswald,sans-serif;display:inline-grid;place-items:center;padding:0}
+.ctl button.plus{background:var(--gold);color:var(--board)}
+.ctl b{min-width:22px;text-align:center;font:600 17px Oswald,sans-serif;color:var(--cream)}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.opt{width:auto;padding:0 12px;font:500 14px Oswald,sans-serif;letter-spacing:.02em;height:34px}
+.opt.in{background:var(--gold);color:var(--board)}
+.fb .ctl{align-self:flex-start;margin-top:8px}.fb .row2{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}.fb .row2 .pr{margin:0;padding:0}
+.obar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:12px;background:var(--board);color:var(--cream);border:3px solid var(--blue);box-shadow:inset 0 0 0 2px #fff,0 10px 24px rgba(0,0,0,.35);border-radius:40px;padding:6px 6px 6px 18px;width:min(560px,calc(100% - 20px))}
+.obar[hidden]{display:none}
+.obar .ot{flex:1;font:500 16px Oswald,sans-serif}.obar .ot b{color:var(--gold);font-weight:600}
+.obar button{min-height:44px;border:0;border-radius:30px;background:var(--gold);color:var(--board);font:600 16px Oswald,sans-serif;padding:0 18px}
+body.hasbar{padding-bottom:84px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,10,8,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.pan{background:#fff;color:#16150f;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.pan h3{margin:0 0 8px;font:400 28px/1.1 Rye,serif}
+.pan .ol{display:grid;gap:2px;margin:6px 0 12px}
+.oi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid #e6e1d2}
+.oi .n{font:500 17px/1.25 Oswald,sans-serif}.oi .t{font:italic 14px "Source Sans 3",sans-serif;color:#2c6aa8}
+.oi .s{font:600 16px Oswald,sans-serif;text-align:right;white-space:nowrap}
+.oi .ctl button{border-color:#16150f;color:#16150f}.oi .ctl button.plus{background:#16150f;color:#fff}.oi .ctl b{color:#16150f}
+.pan label{display:block;font:500 14px Oswald,sans-serif;margin:10px 0 4px}
+.pan input,.pan textarea{width:100%;font:16px "Source Sans 3",sans-serif;padding:10px 12px;border:1px solid #cfc8b4;border-radius:10px;background:#fffdf6;color:#16150f}
+.pan textarea{min-height:70px;resize:vertical}
+.tot{display:flex;justify-content:space-between;font:600 22px Oswald,sans-serif;margin:14px 0 4px}
+.hint{font-size:14px;color:#5d584a;margin:0 0 12px}
+.acts{display:grid;gap:8px}
+.acts button{min-height:50px;border-radius:12px;font:600 17px Oswald,sans-serif;border:2px solid #16150f;background:#fff;color:#16150f}
+.acts .main{background:var(--blue);border-color:var(--blue);color:#fff;font-size:19px}
+.acts .warn{border-color:var(--red);color:var(--red)}
+.ph3,.mtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mtop{position:sticky;top:-22px;background:#fff;padding:10px 0;margin:-10px 0 6px;z-index:1}
+.bk{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid #16150f;background:#fff;color:#16150f;font:600 22px/1 Oswald,sans-serif;display:grid;place-items:center}
+.ph3 h3,.mtop h3{margin:0}
+.pan .ph3{position:sticky;top:-18px;background:#fff;margin:-18px 0 6px;padding:14px 0 8px;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid #bdb59c;background:#fff;color:#16150f;font:15px "Source Sans 3",sans-serif}
+.chip.on{background:#16150f;color:#fff;border-color:#16150f}
+.hint.sm{font-size:13px;margin:4px 0 0}
+.mozo .nota ul{margin:6px 0 0;padding-left:1.2em}
+.mozo{position:fixed;inset:0;z-index:30;background:#fff;color:#000;overflow:auto;padding:22px clamp(16px,5vw,48px) 40px}
+.mozo[hidden]{display:none}
+.mozo h3{font:400 34px Rye,serif;margin:0 0 4px}.mozo .mesa{font:600 26px Oswald,sans-serif;margin-bottom:10px}
+.mozo .ml{font:500 24px/1.3 Oswald,sans-serif;padding:10px 0;border-bottom:2px solid #000;display:flex;gap:12px}
+.mozo .ml b{min-width:2.2em}.mozo .ml small{display:block;font:400 18px "Source Sans 3",sans-serif;color:#333}
+.mozo .nota{font:500 22px/1.35 "Source Sans 3",sans-serif;background:#fff6cf;border-left:6px solid #e2b23a;padding:10px 14px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mozo .tot{font-size:28px;border-top:4px double #000;padding-top:10px}
+.feat{max-width:1240px;margin:auto;padding:26px max(3vw,10px) 0}
+.fh{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.fh h2{margin:0;font:400 clamp(28px,4.6vw,42px)/1.05 Rye,serif;color:var(--ink)}
+.fh .sub{text-align:left;margin:4px 0 0;color:var(--gold2)}
+.fh .nt{font:500 14px Oswald,sans-serif;color:var(--ink);opacity:.75;letter-spacing:.02em;margin-top:4px}
+.arr{display:flex;gap:8px}
+.arr button{width:44px;height:44px;border-radius:50%;border:2px solid var(--blue);background:var(--board);color:var(--gold);font:600 20px Oswald,sans-serif;display:grid;place-items:center}
+.car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.fc{flex:0 0 min(82%,330px);scroll-snap-align:start;background:var(--board);color:var(--cream);border-radius:10px;overflow:hidden;border:4px solid var(--blue);box-shadow:inset 0 0 0 2px #fff,0 8px 18px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.fp{aspect-ratio:4/3;background:radial-gradient(circle at 50% 42%,#2c2a24,#141412);display:grid;place-items:center;align-content:center;gap:6px;color:#6d664f;position:relative}
+.fp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fp svg{width:76px;height:76px}.fp span{font:400 16px Lobster,cursive;color:#867d62}
+.fb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.fb .nm{font-size:18px}.fb .pr{font-size:20px;margin-top:auto;padding-top:8px}
+.dotsn{display:flex;justify-content:center;gap:6px}
+.dotsn i{width:8px;height:8px;border-radius:50%;background:#cfc7ad}.dotsn i.on{background:var(--blue);width:20px;border-radius:5px}
+main{max-width:1240px;margin:auto;padding:22px max(3vw,10px) 40px;display:grid;gap:26px}
+.board{position:relative;background:var(--board);color:var(--cream);border-radius:6px;padding:clamp(20px,3.5vw,40px) clamp(16px,3.5vw,44px) clamp(22px,3vw,34px);border:7px solid var(--blue);box-shadow:inset 0 0 0 3px var(--board),inset 0 0 0 5px #fff,0 12px 26px rgba(0,0,0,.28)}
+.board::before{content:"";position:absolute;inset:12px;border:2px solid var(--gold2);border-radius:4px;pointer-events:none;opacity:.7}
+.orn{position:absolute;width:64px;height:64px;color:var(--gold)}
+.orn.tl{top:6px;left:6px}.orn.tr{top:6px;right:6px;transform:scaleX(-1)}
+.board h2{margin:0;text-align:center;font:400 clamp(30px,5vw,46px)/1.05 Rye,serif;color:var(--cream);text-shadow:2px 2px 0 var(--gold2);text-wrap:balance;letter-spacing:.02em}
+.sub{text-align:center;font:400 19px/1.2 Lobster,cursive;color:var(--gold);margin:6px 0 0}
+.swirl{display:block;margin:8px auto 14px;width:220px;max-width:70%;height:22px}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:44px}
+.h3{grid-column:1/-1;margin:20px 0 6px;text-align:center;font:400 24px/1.2 Lobster,cursive;color:var(--gold)}
+.h3 small{display:block;font:italic 400 14px "Source Sans 3",sans-serif;color:var(--muted)}
+.it{padding:9px 0;border-bottom:1px dashed #3d3b34;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:start}
+.it .ph{display:none}
+.it .tx{grid-column:1/-1}
+.ln{display:flex;align-items:baseline;gap:8px}
+.nm{font:500 17px/1.3 Oswald,sans-serif;letter-spacing:.015em;color:var(--cream)}
+.dots{flex:1;border-bottom:2px dotted #6d6650;transform:translateY(-4px);min-width:16px}
+.pr{font:600 17px/1.3 Oswald,sans-serif;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr2{display:flex;gap:14px}.pr2 span{min-width:74px;text-align:right}
+.tr{font:italic 15px/1.35 "Source Sans 3",sans-serif;color:var(--sky);margin-top:1px}
+.ds{font-size:14.5px;line-height:1.4;color:var(--muted);margin-top:2px}
+.colh{grid-column:1/-1;display:flex;justify-content:flex-end;gap:14px;font:500 13px/1.2 Oswald,sans-serif;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;padding:4px 0}
+.colh span{width:74px;text-align:right}.colh span.w{width:auto;max-width:48%}
+.photos .list{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.photos .it{grid-template-columns:1fr;border:1px solid #34322b;border-radius:8px;padding:0 0 12px;overflow:hidden;background:var(--board2)}
+.photos .it .ph{display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(circle at 50% 40%,#2a2924,#161614);color:#5d5745;margin-bottom:10px}
+.photos .it .ph img{width:100%;height:100%;object-fit:contain;padding:10px}
+.photos .it .ph span{font:400 15px Lobster,cursive;color:#7c745c;margin-top:-10px}
+.photos .it .tx{padding:0 12px}
+.photos .it.nofoto .ph{aspect-ratio:auto;height:96px;display:flex;justify-content:center;align-items:center;gap:12px}.photos .it.nofoto .ph svg{width:40px;height:40px}.photos .it.nofoto .ph span{margin:0}
+.photos .h3,.photos .colh{grid-column:1/-1}
+.empty{text-align:center;font:400 22px Lobster,cursive;padding:40px 10px;color:var(--ink)}
+footer{text-align:center;padding:10px max(4vw,12px) 46px;font-size:14px;color:var(--ink)}
+footer p{margin:6px auto;max-width:640px}
+footer .slog{font:400 26px Lobster,cursive}
+@media(max-width:600px){.nm,.pr{font-size:16px}.board{border-width:5px}.orn{width:44px;height:44px}html{scroll-padding-top:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 760 330" role="img" aria-label="El Pingüino de Palermo">
+ <defs>
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cf63"/><stop offset=".55" stop-color="#d9a12b"/><stop offset="1" stop-color="#9b6b14"/></linearGradient>
+  <path id="sc" d="M0 0c30-34 92-40 120-6 18 22 0 52-26 46-22-5-22-34-2-38" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>
+  <path id="leaf" d="M0 0c18-22 50-26 70-10-22 0-44 6-70 10z" fill="url(#g)"/>
+ </defs>
+ <rect x="6" y="6" width="748" height="318" rx="10" fill="#2f86d6"/>
+ <rect x="14" y="14" width="732" height="302" rx="6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/>
+ <rect x="24" y="24" width="712" height="282" rx="4" fill="#141412"/>
+ <rect x="40" y="40" width="680" height="250" rx="4" fill="none" stroke="#b7861f" stroke-width="3"/>
+ <g transform="translate(62 70)"><use href="#sc"/></g>
+ <g transform="translate(698 70) scale(-1 1)"><use href="#sc"/></g>
+ <g transform="translate(62 262) scale(1 -1)"><use href="#sc"/></g>
+ <g transform="translate(698 262) scale(-1 -1)"><use href="#sc"/></g>
+ <g transform="translate(196 214)"><use href="#leaf"/></g><g transform="translate(564 214) scale(-1 1)"><use href="#leaf"/></g>
+ <!-- pingüino con chopp -->
+ <g transform="translate(380 118)">
+  <ellipse cx="0" cy="96" rx="40" ry="7" fill="#000" opacity=".5"/>
+  <path d="M-30 90c-12-40-8-92 8-118 10-17 34-17 44 0 16 26 20 78 8 118z" fill="#1d1d1b" stroke="#3a3a36" stroke-width="2"/>
+  <path d="M-16 86c-8-34-6-74 6-96 6-10 14-10 20 0 12 22 14 62 6 96z" fill="#f6f2e6"/>
+  <circle cx="-6" cy="-30" r="3.6" fill="#f6f2e6"/><circle cx="-6" cy="-30" r="1.8" fill="#111"/>
+  <path d="M6 -26l26 6-26 6z" fill="#e2b23a"/>
+  <path d="M-30 6c-14 14-18 36-14 52 8-12 14-30 18-44z" fill="#1d1d1b"/>
+  <path d="M26 4c14 4 22 14 24 22" stroke="#1d1d1b" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <rect x="44" y="12" width="26" height="34" rx="3" fill="#e9b53c" stroke="#fff" stroke-width="2.5"/>
+  <path d="M70 20c10 0 10 18 0 18" stroke="#fff" stroke-width="3" fill="none"/>
+  <path d="M42 14c2-10 30-10 30 0z" fill="#fff"/>
+  <path d="M-14 92h12M4 92h12" stroke="#e2b23a" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <!-- cintas celeste y blanca -->
+ <g>
+  <path d="M150 52h460l-14 20 14 20H150l14-20z" fill="#74b9ea"/><path d="M150 66h460v12H150z" fill="#fff" opacity=".9"/>
+  <path d="M168 50h424v44H168z" fill="#c8302c" stroke="#e2b23a" stroke-width="3"/>
+  <text x="380" y="83" text-anchor="middle" font-family="Rye,serif" font-size="27" fill="#f6ecc9" letter-spacing="1">EL PINGÜINO DE PALERMO</text>
+ </g>
+ <g font-family="Lobster,cursive" fill="#e2b23a" font-size="30">
+  <text x="150" y="160" text-anchor="middle">Parrilla</text><text x="150" y="196" text-anchor="middle" font-size="22" fill="#f6ecc9">y bodegón</text>
+  <text x="610" y="160" text-anchor="middle">Cervecería</text><text x="610" y="196" text-anchor="middle" font-size="22" fill="#f6ecc9">y cafetería</text>
+ </g>
+ <g>
+  <path d="M196 246h368l-16 15 16 15H196l16-15z" fill="#f6ecc9"/>
+  <text x="380" y="268" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="600" font-size="19" fill="#141412" letter-spacing="2">ACÁ SE MORFA MUY BIEN</text>
+ </g>
+ <g fill="#3a8fd9"><circle cx="118" cy="232" r="7"/><circle cx="642" cy="232" r="7"/></g><g fill="#c8302c"><circle cx="118" cy="232" r="2.5"/><circle cx="642" cy="232" r="2.5"/></g>
+</svg>
+<div class="addr" id="addr"></div>
+</header>
+
+<div class="bar">
+ <div class="row">
+  <div class="langs" id="langs" role="group" aria-label="Idioma"></div>
+  <button class="tog" id="tog" aria-pressed="false"><i></i><span id="togl"></span></button>
+  <label class="search"><input id="q" type="search" autocomplete="off"></label>
+ </div>
+ <nav class="cats" id="cats"></nav>
+</div>
+
+<section class="feat" id="feat" aria-live="polite"></section>
+<main id="main"></main>
+<footer id="foot"></footer>
+<div class="obar" id="obar" hidden><span class="ot" id="ot"></span><button id="ov"></button></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"><div class="pan" id="pan"></div></div>
+<div class="mozo" id="mozo" hidden role="dialog" aria-modal="true"></div>
+
+
+<script src="data/carta.js"></script>
+<script>
+{
+const L=['es','en','pt','fr','it','de','ru'], LN={es:'ES',en:'EN',pt:'PT',fr:'FR',it:'IT',de:'DE',ru:'RU'};
+const FL={
+ es:'<rect width="30" height="20" fill="#74acdf"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#f6b40e" stroke="#85340a" stroke-width=".4"/>',
+ en:'<rect width="30" height="20" fill="#b22234"/>'+[1,3,5,7,9,11].map(i=>`<rect y="${i*20/13}" width="30" height="${20/13}" fill="#fff"/>`).join('')+'<rect width="13" height="10.77" fill="#3c3b6e"/>'+[2,5,8,11].flatMap(x=>[2,4.5,7,9].map(y=>`<circle cx="${x}" cy="${y}" r=".6" fill="#fff"/>`)).join(''),
+ pt:'<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27 10 15 17.5 3 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.2" fill="#002776"/><path d="M11 9.2c2.6-.8 5.6-.6 8 .9" stroke="#fff" stroke-width=".8" fill="none"/>',
+ fr:'<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
+ it:'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>',
+ de:'<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
+ ru:'<rect width="30" height="6.67" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/>'
+};
+const LF={es:'Español',en:'English',pt:'Português',fr:'Français',it:'Italiano',de:'Deutsch',ru:'Русский'};
+const UI={
+ photos:'Con fotos|With photos|Com fotos|Avec photos|Con foto|Mit Fotos|С фото',
+ search:'Buscar en la carta|Search the menu|Buscar no cardápio|Rechercher dans la carte|Cerca nel menù|Speisekarte durchsuchen|Поиск по меню',
+ none:'No encontramos nada con esa palabra|Nothing found|Nada encontrado|Aucun résultat|Nessun risultato|Nichts gefunden|Ничего не найдено',
+ soon:'Foto próximamente|Photo coming soon|Foto em breve|Photo à venir|Foto in arrivo|Foto folgt|Фото скоро',
+ open:'Abierto todo el año|Open all year round|Aberto o ano todo|Ouvert toute l’année|Aperto tutto l’anno|Ganzjährig geöffnet|Открыто круглый год',
+ prices:'Precios en pesos argentinos (ARS). Pueden modificarse sin previo aviso.|Prices in Argentine pesos (ARS), subject to change without notice.|Preços em pesos argentinos (ARS), sujeitos a alteração sem aviso.|Prix en pesos argentins (ARS), susceptibles de changer sans préavis.|Prezzi in pesos argentini (ARS), soggetti a variazioni senza preavviso.|Preise in argentinischen Pesos (ARS), Änderungen vorbehalten.|Цены в аргентинских песо (ARS), могут меняться без предупреждения.',
+ ask:'¿Dudas o alergias? Consultá a tu mozo.|Questions or allergies? Please ask your waiter.|Dúvidas ou alergias? Pergunte ao garçom.|Une question, une allergie ? Demandez à votre serveur.|Domande o allergie? Chiedi al cameriere.|Fragen oder Allergien? Fragen Sie Ihre Bedienung.|Вопросы или аллергия? Спросите официанта.',
+ slogan:'Acá se hace magia|Magic happens here|Aqui se faz mágica|Ici, on fait de la magie|Qui si fa magia|Hier wird gezaubert|Здесь творится магия',
+ lang:'Idioma|Language|Idioma|Langue|Lingua|Sprache|Язык',
+ add:'Agregar|Add|Adicionar|Ajouter|Aggiungi|Hinzufügen|Добавить',
+ order:'Mi pedido|My order|Meu pedido|Ma commande|Il mio ordine|Meine Bestellung|Мой заказ',
+ view:'Ver pedido|View order|Ver pedido|Voir|Vedi ordine|Ansehen|Открыть',
+ total:'Total|Total|Total|Total|Totale|Gesamt|Итого',
+ show:'Mostrar al mozo|Show to the waiter|Mostrar ao garçom|Montrer au serveur|Mostra al cameriere|Der Bedienung zeigen|Показать официанту',
+ clear:'Vaciar pedido|Clear order|Esvaziar pedido|Vider la commande|Svuota ordine|Bestellung leeren|Очистить заказ',
+ empty:'Todavía no agregaste nada. Tocá + en los platos.|Nothing added yet. Tap + on any dish.|Nada adicionado ainda. Toque + nos pratos.|Rien pour l’instant. Touchez + sur un plat.|Ancora niente. Tocca + sui piatti.|Noch nichts gewählt. Tippen Sie bei einem Gericht auf +.|Пока пусто. Нажмите + у блюда.',
+ reqs:'Aclaraciones para la cocina|Requests for the kitchen|Pedidos para a cozinha|Demandes pour la cuisine|Richieste per la cucina|Wünsche für die Küche|Пожелания для кухни',
+ other:'Otra aclaración|Other request|Outro pedido|Autre demande|Altra richiesta|Weiterer Wunsch|Другая просьба',
+ otherh:'El mozo la ve tal cual la escribas. Si podés, usá las opciones de arriba: se traducen solas.|The waiter will see it exactly as you write it. If you can, use the options above: they are translated automatically.|O garçom vê exatamente como você escrever. Se puder, use as opções acima: elas são traduzidas.|Le serveur la verra telle quelle. Si possible, utilisez les options ci-dessus : elles sont traduites.|Il cameriere la vedrà così com’è. Se puoi, usa le opzioni sopra: vengono tradotte.|Die Bedienung sieht den Text so, wie Sie ihn schreiben. Nutzen Sie möglichst die Optionen oben: Sie werden übersetzt.|Официант увидит текст как есть. По возможности выберите варианты выше: они переводятся.',
+ close:'Cerrar|Close|Fechar|Fermer|Chiudi|Schließen|Закрыть',
+ back:'Volver|Back|Voltar|Retour|Indietro|Zurück|Назад',
+ hint:'El mozo confirma el pedido. Los precios pueden variar.|Your waiter will confirm the order. Prices may vary.|O garçom confirma o pedido. Os preços podem variar.|Le serveur confirme la commande. Les prix peuvent varier.|Il cameriere conferma l’ordine. I prezzi possono variare.|Die Bedienung bestätigt die Bestellung. Preise können abweichen.|Официант подтвердит заказ. Цены могут меняться.',
+ confirm:'¿Vaciar todo el pedido?|Clear the whole order?|Esvaziar todo o pedido?|Vider toute la commande ?|Svuotare tutto l’ordine?|Ganze Bestellung leeren?|Очистить весь заказ?',
+ yes:'Sí, vaciar|Yes, clear|Sim, esvaziar|Oui, vider|Sì, svuota|Ja, leeren|Да, очистить',
+ no:'No|No|Não|Non|No|Nein|Нет'
+};
+const C=window.CARTA,SH=window.SHARED,ING=window.ING;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='es',photos=false,query='';
+try{const s=localStorage.getItem('pdp-lang');if(L.includes(s))lang=s;else{const n=(navigator.language||'es').slice(0,2);if(L.includes(n))lang=n}photos=localStorage.getItem('pdp-photos')==='1'}catch(e){}
+const tr=(s)=>{if(!s)return'';if(lang==='es')return'';const p=s.split('|');return p[L.indexOf(lang)-1]||''};
+const ui=k=>{const p=UI[k].split('|');return p[L.indexOf(lang)]||p[0]};
+const colT=s=>{const p=s.split('|');return p[L.indexOf(lang)]||p[0]};
+const fmt=n=>'$ '+n.toLocaleString('es-AR');
+const AND=['y','and','e','et','e','und','и'];
+function ingList(list){
+ const k=L.indexOf(lang);const w=list.map(x=>k===0?x:(ING[x]||'').split('|')[k-1]||x);
+ let s=w.length>1?w.slice(0,-1).join(', ')+' '+AND[k]+' '+w[w.length-1]:w[0];
+ return s.charAt(0).toUpperCase()+s.slice(1);
+}
+function desc(it){
+ const d=it[3];if(!d)return['',''];
+ if(d[0]==='@'){const s=SH[d.slice(1)];return[s[0],tr(s[1])]}
+ if(d[0]==='%'){const l=d.slice(1).split(',');const es=(()=>{const s=l.join(', ').replace(/, ([^,]*)$/,' y $1');return s.charAt(0).toUpperCase()+s.slice(1)})();return[es,lang==='es'?'':ingList(l)]}
+ return[d,tr(it[4])];
+}
+const ICONS={
+ sand:'<path d="M10 34c0-12 10-20 22-20s22 8 22 20z"/><path d="M8 38h48M10 44h44l-4 8H14z"/>',
+ board:'<rect x="8" y="20" width="44" height="30" rx="6"/><path d="M52 32h6"/><circle cx="22" cy="34" r="4"/><circle cx="36" cy="38" r="3"/>',
+ bowl:'<path d="M8 30h48c0 14-10 22-24 22S8 44 8 30z"/><path d="M20 24c0-6 6-6 6-12M34 24c0-6 6-6 6-12"/>',
+ plate:'<circle cx="32" cy="34" r="22"/><circle cx="32" cy="34" r="13"/>',
+ fries:'<path d="M16 26h32l-4 28H20z"/><path d="M22 26l-2-14M30 26V10M38 26l2-14M44 26l4-10"/>',
+ leaf:'<path d="M12 52C12 26 30 12 54 10c0 26-16 42-42 42z"/><path d="M12 52L40 24"/>',
+ fish:'<path d="M8 32c10-14 30-16 42 0-12 16-32 14-42 0z"/><path d="M50 32l8-8v16z"/><circle cx="20" cy="30" r="2"/>',
+ pan:'<circle cx="28" cy="34" r="18"/><path d="M46 34h14"/><circle cx="24" cy="32" r="6"/>',
+ pasta:'<path d="M8 36h48c0 10-10 16-24 16S8 46 8 36z"/><path d="M20 36c0-10 6-12 6-22M32 36c0-8 8-10 6-22M42 36c0-6 6-8 4-18"/>',
+ grill:'<path d="M10 22h44v8H10zM14 30l-4 24M50 30l4 24M24 30v24M40 30v24"/><path d="M22 18c0-6 4-6 4-10M38 18c0-6 4-6 4-10"/>',
+ pizza:'<path d="M32 8L8 54h48z"/><circle cx="30" cy="34" r="4"/><circle cx="38" cy="44" r="3"/><circle cx="24" cy="46" r="3"/>',
+ flan:'<path d="M16 46l6-22h20l6 22z"/><path d="M10 50h44"/><path d="M22 24c4 3 16 3 20 0"/>',
+ cup:'<path d="M12 22h34v14c0 10-8 16-17 16s-17-6-17-16z"/><path d="M46 26c8 0 8 12 0 12"/><path d="M8 56h44"/>',
+ bottle:'<path d="M26 8h12v10l6 8v28H20V26l6-8z"/><path d="M20 36h24"/>',
+ beer:'<rect x="14" y="16" width="28" height="38" rx="3"/><path d="M42 24c10 0 10 20 0 20"/><path d="M14 20c4-8 24-8 28 0"/>',
+ wine:'<path d="M20 8h24c0 18-4 26-12 26S20 26 20 8z"/><path d="M32 34v16M22 54h20"/>',
+ glass:'<path d="M14 12h36L32 34z"/><path d="M32 34v16M22 54h20"/><circle cx="44" cy="14" r="4"/>'
+};
+const svgI=k=>'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[k]||ICONS.plate)+'</svg>';
+const ORN='<svg class="orn %c" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 56V20C8 12 14 8 22 8h34" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 46c0-14 8-26 22-28 8-1 12 6 8 12-3 5-11 4-11-2" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="14" cy="14" r="4" fill="#3a8fd9"/><circle cx="14" cy="14" r="1.6" fill="#c8302c"/></svg>';
+const SWIRL='<svg class="swirl" viewBox="0 0 220 22" aria-hidden="true"><path d="M4 11c20-12 40-12 56 0s36 12 50 0 34-12 50 0 36 12 56 0" fill="none" stroke="#e2b23a" stroke-width="2.4"/><circle cx="110" cy="11" r="5" fill="#3a8fd9"/><circle cx="110" cy="11" r="2" fill="#c8302c"/></svg>';
+
+
+const FEAT=window.FEAT;
+const force=(location.hash==='#ver-desayunos')?'desayunos':(location.hash==='#ver-sugerencias')?'sugerencias':null;
+function mode(){
+ if(force)return force;
+ let h=0,m=0;try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());h=+p.find(x=>x.type==='hour').value%24;m=+p.find(x=>x.type==='minute').value}catch(e){const d=new Date();h=d.getHours();m=d.getMinutes()}
+ const t=h*60+m;return (t>=390&&t<690)||(t>=960&&t<1170)?'desayunos':'sugerencias';
+}
+let curMode='';
+function renderFeat(){
+ const el=document.getElementById('feat');
+ if(query){el.hidden=true;return}el.hidden=false;
+ const k=mode();curMode=k;const f=FEAT[k];const ct=tr(f.tr);
+ const cards=f.items.map((it,fi)=>{const [dEs,dTr]=desc(it),t=tr(it[1]);
+  return `<article class="fc"><div class="fp">${it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(f.ic)}<span>${esc(ui('soon'))}</span>`}</div><div class="fb"><span class="nm">${esc(it[0])}</span>${t?`<span class="tr">${esc(t)}</span>`:''}${dEs&&lang==='es'?`<span class="ds">${esc(dEs)}</span>`:''}${dTr?`<span class="ds">${esc(dTr)}</span>`:''}<div class="row2"><span class="pr">${fmt(it[2])}</span><span class="ctl" data-k="f-${k}:${fi}"></span></div></div></article>`}).join('');
+ el.innerHTML=`<div class="fh"><div><h2>${esc(f.es)}</h2>${ct?`<p class="sub">${esc(ct)}</p>`:''}${f.note?`<div class="nt">${esc(colT(f.note))}</div>`:''}</div><div class="arr"><button id="pv" aria-label="‹">‹</button><button id="nx" aria-label="›">›</button></div></div><div class="car" id="car" tabindex="0">${cards}</div><div class="dotsn" id="dn">${f.items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+ const car=document.getElementById('car');
+ const step=d=>{const c=car.querySelector('.fc');const w=c?c.getBoundingClientRect().width+14:300;car.scrollBy({left:d*w})};
+ document.getElementById('pv').onclick=()=>step(-1);document.getElementById('nx').onclick=()=>step(1);
+ car.onkeydown=e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}};
+ car.onscroll=()=>{const c=car.querySelector('.fc');if(!c)return;const i=Math.round(car.scrollLeft/(c.getBoundingClientRect().width+14));document.querySelectorAll('#dn i').forEach((d,j)=>d.classList.toggle('on',j===i))};
+}
+setInterval(()=>{if(mode()!==curMode){renderFeat();refresh()}},60000);
+
+// ---------- Pedido ----------
+const REQ=['Sin sal|No salt|Sem sal|Sans sel|Senza sale|Ohne Salz|Без соли','Sin cebolla|No onion|Sem cebola|Sans oignon|Senza cipolla|Ohne Zwiebel|Без лука','Sin ajo|No garlic|Sem alho|Sans ail|Senza aglio|Ohne Knoblauch|Без чеснока','Celíaco (sin TACC)|Celiac (gluten-free)|Celíaco (sem glúten)|Cœliaque (sans gluten)|Celiaco (senza glutine)|Zöliakie (glutenfrei)|Целиакия (без глютена)','Vegetariano|Vegetarian|Vegetariano|Végétarien|Vegetariano|Vegetarisch|Вегетарианец','Sin lactosa|Lactose-free|Sem lactose|Sans lactose|Senza lattosio|Laktosefrei|Без лактозы','Alergia a frutos secos|Nut allergy|Alergia a nozes|Allergie aux fruits à coque|Allergia alla frutta secca|Nussallergie|Аллергия на орехи','Alergia a mariscos|Shellfish allergy|Alergia a frutos do mar|Allergie aux fruits de mer|Allergia ai frutti di mare|Meeresfrüchte-Allergie|Аллергия на морепродукты','Carne jugosa|Meat rare|Carne mal passada|Viande saignante|Carne al sangue|Fleisch blutig|Мясо с кровью','Carne a punto|Meat medium|Carne ao ponto|Viande à point|Carne media cottura|Fleisch medium|Мясо средней прожарки','Carne bien cocida|Meat well done|Carne bem passada|Viande bien cuite|Carne ben cotta|Fleisch durchgebraten|Мясо хорошо прожаренное','Aderezos aparte|Dressing on the side|Molhos à parte|Sauce à part|Condimenti a parte|Dressing separat|Соусы отдельно','Sin hielo|No ice|Sem gelo|Sans glaçons|Senza ghiaccio|Ohne Eis|Без льда','Traer todo junto|Bring everything at once|Trazer tudo junto|Tout servir ensemble|Portare tutto insieme|Alles zusammen bringen|Подать всё сразу','Platos para compartir|Dishes to share|Pratos para dividir|Plats à partager|Piatti da condividere|Gerichte zum Teilen|Блюда на всех','Silla para bebé|High chair|Cadeirinha de bebê|Chaise haute|Seggiolone|Kinderstuhl|Детский стульчик'];
+
+const ITEMS={};
+for(const c of C)c.items.forEach((it,ix)=>{if(it[0]==='#')return;const k=c.id+':'+ix;
+ if(Array.isArray(it[2])&&c.opts)c.opts.forEach((o,oi)=>{ITEMS[k+':'+oi]=c.id==='pastas'?{n:o[0],t:o[1],o:it[0],ot:it[1],p:it[2][o[2]]}:{n:'Pizza '+it[0],t:it[1]?'Pizza '+it[1].split('|').join('|Pizza '):'',o:o[0],ot:o[1],p:it[2][o[2]]}});else ITEMS[k]={n:it[0],t:it[1],p:it[2]}});
+for(const fk in FEAT)FEAT[fk].items.forEach((it,i)=>{ITEMS['f-'+fk+':'+i]={n:it[0],t:it[1],p:it[2]}});
+let cart={},order=[],note='',reqs=[];
+try{const s=JSON.parse(localStorage.getItem('pdp-cart')||'null');if(s&&Date.now()-s.ts<6*3600e3){cart=s.cart||{};order=(s.order||[]).filter(k=>cart[k]&&ITEMS[k]);note=s.note||'';reqs=(s.reqs||[]).filter(i=>REQ[i])}}catch(e){}
+const save=()=>{try{localStorage.setItem('pdp-cart',JSON.stringify({ts:Date.now(),cart,order,note,reqs}))}catch(e){}};
+function setQ(k,q){if(!ITEMS[k])return;if(q<=0){delete cart[k];order=order.filter(x=>x!==k)}else{if(!cart[k])order.push(k);cart[k]=q}save();refresh()}
+const count=()=>order.reduce((a,k)=>a+cart[k],0), total=()=>order.reduce((a,k)=>a+cart[k]*ITEMS[k].p,0);
+const step=(k)=>{const q=cart[k]||0;return q?`<button data-a="-" data-k="${k}" aria-label="−">−</button><b>${q}</b><button class="plus" data-a="+" data-k="${k}" aria-label="+">+</button>`:`<button class="plus" data-a="+" data-k="${k}" aria-label="${esc(ui('add'))}">+</button>`};
+const iname=(it,es)=>(es?it.n:(tr(it.t)||it.n))+(it.o?' · '+(es?it.o:(tr(it.ot)||it.o)):'');
+function refresh(){
+ document.querySelectorAll('.ctl[data-k]').forEach(s=>s.innerHTML=step(s.dataset.k));
+ document.querySelectorAll('.opt[data-k]').forEach(b=>{const k=b.dataset.k,it=ITEMS[k],q=cart[k]||0;b.classList.toggle('in',q>0);b.innerHTML=(q?q+' × ':'+ ')+esc(lang==='es'?it.o:(tr(it.ot)||it.o))});
+ const n=count(),bar=document.getElementById('obar');bar.hidden=!n;document.body.classList.toggle('hasbar',!!n);
+ document.getElementById('ot').innerHTML=`${esc(ui('order'))} · ${n} · <b>${fmt(total())}</b>`;document.getElementById('ov').textContent=ui('view');
+ if(!document.getElementById('sheet').hidden)renderSheet();
+}
+function renderSheet(){
+ const p=document.getElementById('pan');
+ const rows=order.map(k=>{const it=ITEMS[k];return `<div class="oi"><div><div class="n">${esc(it.n)}${it.o?' · '+esc(it.o):''}</div>${lang!=='es'&&(tr(it.t)||it.ot)?`<div class="t">${esc(iname(it,false))}</div>`:''}</div><div class="s">${fmt(it.p*cart[k])}</div><span class="ctl">${step(k)}</span></div>`}).join('');
+ p.innerHTML=`<div class="ph3"><button class="bk" data-x="close" aria-label="${esc(ui('back'))}">←</button><h3>${esc(ui('order'))}</h3></div>${order.length?`<div class="ol">${rows}</div>
+ <label>${esc(ui('reqs'))}</label><div class="chips">${REQ.map((r,i)=>`<button class="chip${reqs.includes(i)?' on':''}" data-r="${i}" aria-pressed="${reqs.includes(i)}">${esc(colT(r))}</button>`).join('')}</div>
+ <label for="nota">${esc(ui('other'))}</label><textarea id="nota" maxlength="300">${esc(note)}</textarea>${lang!=='es'?`<p class="hint sm">${esc(ui('otherh'))}</p>`:''}
+ <div class="tot"><span>${esc(ui('total'))}</span><span>${fmt(total())}</span></div><p class="hint">${esc(ui('hint'))}</p>
+ <div class="acts"><button class="main" data-x="mozo">${esc(ui('show'))}</button><button data-x="close">${esc(ui('back'))}</button><button class="warn" data-x="clear">${esc(ui('clear'))}</button></div>`
+ :`<p class="hint">${esc(ui('empty'))}</p><div class="acts"><button data-x="close">${esc(ui('close'))}</button></div>`}`;
+ const nt=document.getElementById('nota');if(nt)nt.oninput=e=>{note=e.target.value;save()};
+}
+function openSheet(){document.getElementById('sheet').hidden=false;renderSheet();document.body.style.overflow='hidden'}
+function closeSheet(){document.getElementById('sheet').hidden=true;document.body.style.overflow=''}
+function showMozo(){
+ const z=document.getElementById('mozo');
+ z.innerHTML=`<div class="mtop"><button class="bk" data-x="mozo-back" aria-label="Volver">←</button><h3>Pedido</h3></div>${order.map(k=>{const it=ITEMS[k];return `<div class="ml"><b>${cart[k]} ×</b><span>${esc(it.n)}${it.o?`<small>${esc(it.o)}</small>`:''}</span></div>`}).join('')}${reqs.length?`<div class="nota"><b>Aclaraciones:</b><ul>${reqs.map(i=>`<li>${esc(REQ[i].split('|')[0])}</li>`).join('')}</ul></div>`:''}${note.trim()?`<div class="nota"><b>Escrito por el cliente${lang!=='es'?' (en '+esc({en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán',ru:'ruso'}[lang])+')':''}:</b><br>${esc(note)}</div>`:''}<div class="tot"><span>Total</span><span>${fmt(total())}</span></div>`;
+ z.hidden=false;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a){const k=b.dataset.k;setQ(k,(cart[k]||0)+(b.dataset.a==='+'?1:-1));return}
+ if(b.dataset.r!==undefined){const i=+b.dataset.r;reqs=reqs.includes(i)?reqs.filter(x=>x!==i):[...reqs,i];save();renderSheet();return}
+ if(b.classList.contains('opt')){const k=b.dataset.k;setQ(k,(cart[k]||0)+1);return}
+ const x=b.dataset.x;
+ if(b.id==='ov')openSheet();
+ else if(x==='close')closeSheet();
+ else if(x==='mozo')showMozo();
+ else if(x==='mozo-back')document.getElementById('mozo').hidden=true;
+ else if(x==='clear'){const a=b.parentNode;a.innerHTML=`<p class="hint">${esc(ui('confirm'))}</p><button class="warn" data-x="clear-yes">${esc(ui('yes'))}</button><button data-x="clear-no">${esc(ui('no'))}</button>`}
+ else if(x==='clear-yes'){cart={};order=[];note='';reqs=[];save();refresh();renderSheet()}
+ else if(x==='clear-no')renderSheet();
+});
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!document.getElementById('mozo').hidden)document.getElementById('mozo').hidden=true;else closeSheet()}});
+function match(s){return !query||s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').includes(query)}
+function render(){
+ document.documentElement.lang=lang;
+ document.getElementById('langs').innerHTML=L.map(l=>`<button aria-pressed="${l===lang}" data-l="${l}" title="${LF[l]}" aria-label="${LF[l]}" lang="${l}"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">${FL[l]}</svg></button>`).join('');
+ document.getElementById('langs').setAttribute('aria-label',ui('lang'));
+ const tg=document.getElementById('tog');tg.setAttribute('aria-pressed',photos);document.getElementById('togl').textContent=ui('photos');
+ const q=document.getElementById('q');q.placeholder=ui('search');
+ document.getElementById('addr').innerHTML=`Jorge L. Borges 2195 · Palermo, Buenos Aires · <b>${esc(ui('open'))}</b>`;
+ document.getElementById('foot').innerHTML=`<p class="slog">${esc(ui('slogan'))}</p><p>${esc(ui('ask'))}</p><p>${esc(ui('prices'))}</p>`;
+ document.body.classList.toggle('photos',photos);
+ let html='',nav='';
+ for(const c of C){
+  let rows='',pend='',count=0,sub='';
+  if(c.cols)pend=`<div class="colh"><span class="w">${esc(colT(c.cols[0]))}</span><span class="w">${esc(colT(c.cols[1]))}</span></div>`;
+  for(const [ix,it] of c.items.entries()){
+   if(it[0]==='#'){sub=it[1]+' '+it[2];pend+=`<div class="h3">${esc(it[1])}${lang!=='es'&&tr(it[2])?`<small>${esc(tr(it[2]))}</small>`:''}</div>`;continue}
+   const [dEs,dTr]=desc(it),t=tr(it[1]);
+   if(!match([it[0],it[1],dEs,it[4]||'',dTr,c.es,c.tr,sub,(c.cols||[]).join(' ')].join(' ')))continue;
+   const key=c.id+':'+ix;
+   const p=Array.isArray(it[2])?`<span class="pr pr2"><span>${fmt(it[2][0])}</span><span>${fmt(it[2][1])}</span></span>`:`<span class="pr">${fmt(it[2])}</span><span class="ctl" data-k="${key}"></span>`;
+   const ops=Array.isArray(it[2])&&c.opts?`<div class="opts" data-base="${key}">${c.opts.map((o,oi)=>`<button class="opt" data-k="${key}:${oi}"></button>`).join('')}</div>`:'';
+   const img=it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(c.ic)}<span>${esc(ui('soon'))}</span>`;
+   rows+=pend;pend='';count++;
+   rows+=`<div class="it${it[5]?'':' nofoto'}"><div class="ph">${img}</div><div class="tx"><div class="ln"><span class="nm">${esc(it[0])}</span><span class="dots"></span>${p}</div>${t?`<div class="tr">${esc(t)}</div>`:''}${dEs&&lang==='es'?`<div class="ds">${esc(dEs)}</div>`:''}${dTr?`<div class="ds">${esc(dTr)}</div>`:''}${ops}</div></div>`;
+  }
+  if(!count)continue;
+  const ct=tr(c.tr);
+  nav+=`<a href="#${c.id}" data-id="${c.id}">${esc(lang==='es'?c.es:ct||c.es)}</a>`;
+  html+=`<section class="board" id="${c.id}">${ORN.replace('%c','tl')}${ORN.replace('%c','tr')}<h2>${esc(c.es)}</h2>${ct?`<p class="sub">${esc(ct)}</p>`:''}${SWIRL}<div class="list">${rows}</div></section>`;
+ }
+ document.getElementById('main').innerHTML=html||`<p class="empty">${esc(ui('none'))}</p>`;
+ document.getElementById('cats').innerHTML=nav;
+ renderFeat();
+ refresh();
+ spy();
+}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){document.querySelectorAll('.cats a').forEach(a=>{const on=a.dataset.id===e.target.id;a.classList.toggle('on',on);if(on){const n=a.parentNode;n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.clientWidth/2})}})}},{rootMargin:'-40% 0px -55% 0px'});
+function spy(){io.disconnect();document.querySelectorAll('.board').forEach(s=>io.observe(s))}
+document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('pdp-lang',lang)}catch(_){}render()});
+document.getElementById('tog').addEventListener('click',()=>{photos=!photos;try{localStorage.setItem('pdp-photos',photos?'1':'0')}catch(_){}render()});
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');render()});
+render();
+}
+</script>
+</body>
+</html>
