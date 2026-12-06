@@ -213,6 +213,7 @@ footer .slog{font:400 26px Lobster,cursive}
 <div class="mozo" id="mozo" hidden role="dialog" aria-modal="true"></div>
 
 
+<script src="data/config.js"></script>
 <script src="data/carta.js"></script>
 <script>
 {
@@ -255,9 +256,10 @@ const UI={
  no:'No|No|Não|Non|No|Nein|Нет'
 };
 const C=window.CARTA,SH=window.SHARED,ING=window.ING;
+const F=window.FLAGS||{fotos:true,fotosCarrusel:true,carrusel:true,buscador:true,pedido:true,logoNuevo:false};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lang='es',photos=false,query='';
-try{const s=localStorage.getItem('pdp-lang');if(L.includes(s))lang=s;else{const n=(navigator.language||'es').slice(0,2);if(L.includes(n))lang=n}photos=localStorage.getItem('pdp-photos')==='1'}catch(e){}
+try{const s=localStorage.getItem('pdp-lang');if(L.includes(s))lang=s;else{const n=(navigator.language||'es').slice(0,2);if(L.includes(n))lang=n}photos=F.fotos&&localStorage.getItem('pdp-photos')==='1'}catch(e){}
 const tr=(s)=>{if(!s)return'';if(lang==='es')return'';const p=s.split('|');return p[L.indexOf(lang)-1]||''};
 const ui=k=>{const p=UI[k].split('|');return p[L.indexOf(lang)]||p[0]};
 const colT=s=>{const p=s.split('|');return p[L.indexOf(lang)]||p[0]};
@@ -308,10 +310,10 @@ function mode(){
 let curMode='';
 function renderFeat(){
  const el=document.getElementById('feat');
- if(query){el.hidden=true;return}el.hidden=false;
+ if(!F.carrusel||query){el.hidden=true;return}el.hidden=false;
  const k=mode();curMode=k;const f=FEAT[k];const ct=tr(f.tr);
  const cards=f.items.map((it,fi)=>{const [dEs,dTr]=desc(it),t=tr(it[1]);
-  return `<article class="fc"><div class="fp">${it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(f.ic)}<span>${esc(ui('soon'))}</span>`}</div><div class="fb"><span class="nm">${esc(it[0])}</span>${t?`<span class="tr">${esc(t)}</span>`:''}${dEs&&lang==='es'?`<span class="ds">${esc(dEs)}</span>`:''}${dTr?`<span class="ds">${esc(dTr)}</span>`:''}<div class="row2"><span class="pr">${fmt(it[2])}</span><span class="ctl" data-k="f-${k}:${fi}"></span></div></div></article>`}).join('');
+  return `<article class="fc">${F.fotosCarrusel?`<div class="fp">${it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(f.ic)}<span>${esc(ui('soon'))}</span>`}</div>`:''}<div class="fb"><span class="nm">${esc(it[0])}</span>${t?`<span class="tr">${esc(t)}</span>`:''}${dEs&&lang==='es'?`<span class="ds">${esc(dEs)}</span>`:''}${dTr?`<span class="ds">${esc(dTr)}</span>`:''}<div class="row2"><span class="pr">${fmt(it[2])}</span>${F.pedido?`<span class="ctl" data-k="f-${k}:${fi}"></span>`:''}</div></div></article>`}).join('');
  el.innerHTML=`<div class="fh"><div><h2>${esc(f.es)}</h2>${ct?`<p class="sub">${esc(ct)}</p>`:''}${f.note?`<div class="nt">${esc(colT(f.note))}</div>`:''}</div><div class="arr"><button id="pv" aria-label="‹">‹</button><button id="nx" aria-label="›">›</button></div></div><div class="car" id="car" tabindex="0">${cards}</div><div class="dotsn" id="dn">${f.items.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
  const car=document.getElementById('car');
  const step=d=>{const c=car.querySelector('.fc');const w=c?c.getBoundingClientRect().width+14:300;car.scrollBy({left:d*w})};
@@ -319,7 +321,7 @@ function renderFeat(){
  car.onkeydown=e=>{if(e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowLeft'){step(-1);e.preventDefault()}};
  car.onscroll=()=>{const c=car.querySelector('.fc');if(!c)return;const i=Math.round(car.scrollLeft/(c.getBoundingClientRect().width+14));document.querySelectorAll('#dn i').forEach((d,j)=>d.classList.toggle('on',j===i))};
 }
-setInterval(()=>{if(mode()!==curMode){renderFeat();refresh()}},60000);
+if(F.carrusel)setInterval(()=>{if(mode()!==curMode){renderFeat();refresh()}},60000);
 
 // ---------- Pedido ----------
 const REQ=['Sin sal|No salt|Sem sal|Sans sel|Senza sale|Ohne Salz|Без соли','Sin cebolla|No onion|Sem cebola|Sans oignon|Senza cipolla|Ohne Zwiebel|Без лука','Sin ajo|No garlic|Sem alho|Sans ail|Senza aglio|Ohne Knoblauch|Без чеснока','Celíaco (sin TACC)|Celiac (gluten-free)|Celíaco (sem glúten)|Cœliaque (sans gluten)|Celiaco (senza glutine)|Zöliakie (glutenfrei)|Целиакия (без глютена)','Vegetariano|Vegetarian|Vegetariano|Végétarien|Vegetariano|Vegetarisch|Вегетарианец','Sin lactosa|Lactose-free|Sem lactose|Sans lactose|Senza lattosio|Laktosefrei|Без лактозы','Alergia a frutos secos|Nut allergy|Alergia a nozes|Allergie aux fruits à coque|Allergia alla frutta secca|Nussallergie|Аллергия на орехи','Alergia a mariscos|Shellfish allergy|Alergia a frutos do mar|Allergie aux fruits de mer|Allergia ai frutti di mare|Meeresfrüchte-Allergie|Аллергия на морепродукты','Carne jugosa|Meat rare|Carne mal passada|Viande saignante|Carne al sangue|Fleisch blutig|Мясо с кровью','Carne a punto|Meat medium|Carne ao ponto|Viande à point|Carne media cottura|Fleisch medium|Мясо средней прожарки','Carne bien cocida|Meat well done|Carne bem passada|Viande bien cuite|Carne ben cotta|Fleisch durchgebraten|Мясо хорошо прожаренное','Aderezos aparte|Dressing on the side|Molhos à parte|Sauce à part|Condimenti a parte|Dressing separat|Соусы отдельно','Sin hielo|No ice|Sem gelo|Sans glaçons|Senza ghiaccio|Ohne Eis|Без льда','Traer todo junto|Bring everything at once|Trazer tudo junto|Tout servir ensemble|Portare tutto insieme|Alles zusammen bringen|Подать всё сразу','Platos para compartir|Dishes to share|Pratos para dividir|Plats à partager|Piatti da condividere|Gerichte zum Teilen|Блюда на всех','Silla para bebé|High chair|Cadeirinha de bebê|Chaise haute|Seggiolone|Kinderstuhl|Детский стульчик'];
@@ -333,12 +335,12 @@ try{const s=JSON.parse(localStorage.getItem('pdp-cart')||'null');if(s&&Date.now(
 const save=()=>{try{localStorage.setItem('pdp-cart',JSON.stringify({ts:Date.now(),cart,order,note,reqs}))}catch(e){}};
 function setQ(k,q){if(!ITEMS[k])return;if(q<=0){delete cart[k];order=order.filter(x=>x!==k)}else{if(!cart[k])order.push(k);cart[k]=q}save();refresh()}
 const count=()=>order.reduce((a,k)=>a+cart[k],0), total=()=>order.reduce((a,k)=>a+cart[k]*ITEMS[k].p,0);
-const step=(k)=>{const q=cart[k]||0;return q?`<button data-a="-" data-k="${k}" aria-label="−">−</button><b>${q}</b><button class="plus" data-a="+" data-k="${k}" aria-label="+">+</button>`:`<button class="plus" data-a="+" data-k="${k}" aria-label="${esc(ui('add'))}">+</button>`};
+const step=(k)=>{if(!F.pedido)return'';const q=cart[k]||0;return q?`<button data-a="-" data-k="${k}" aria-label="−">−</button><b>${q}</b><button class="plus" data-a="+" data-k="${k}" aria-label="+">+</button>`:`<button class="plus" data-a="+" data-k="${k}" aria-label="${esc(ui('add'))}">+</button>`};
 const iname=(it,es)=>(es?it.n:(tr(it.t)||it.n))+(it.o?' · '+(es?it.o:(tr(it.ot)||it.o)):'');
 function refresh(){
  document.querySelectorAll('.ctl[data-k]').forEach(s=>s.innerHTML=step(s.dataset.k));
  document.querySelectorAll('.opt[data-k]').forEach(b=>{const k=b.dataset.k,it=ITEMS[k],q=cart[k]||0;b.classList.toggle('in',q>0);b.innerHTML=(q?q+' × ':'+ ')+esc(lang==='es'?it.o:(tr(it.ot)||it.o))});
- const n=count(),bar=document.getElementById('obar');bar.hidden=!n;document.body.classList.toggle('hasbar',!!n);
+ const n=F.pedido?count():0,bar=document.getElementById('obar');bar.hidden=!n;document.body.classList.toggle('hasbar',!!n);
  document.getElementById('ot').innerHTML=`${esc(ui('order'))} · ${n} · <b>${fmt(total())}</b>`;document.getElementById('ov').textContent=ui('view');
  if(!document.getElementById('sheet').hidden)renderSheet();
 }
@@ -381,11 +383,11 @@ function render(){
  document.documentElement.lang=lang;
  document.getElementById('langs').innerHTML=L.map(l=>`<button aria-pressed="${l===lang}" data-l="${l}" title="${LF[l]}" aria-label="${LF[l]}" lang="${l}"><svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true">${FL[l]}</svg></button>`).join('');
  document.getElementById('langs').setAttribute('aria-label',ui('lang'));
- const tg=document.getElementById('tog');tg.setAttribute('aria-pressed',photos);document.getElementById('togl').textContent=ui('photos');
- const q=document.getElementById('q');q.placeholder=ui('search');
+ const tg=document.getElementById('tog');tg.hidden=!F.fotos;if(F.fotos){tg.setAttribute('aria-pressed',photos);document.getElementById('togl').textContent=ui('photos');}
+ const q=document.getElementById('q');q.closest('label').hidden=!F.buscador;if(F.buscador)q.placeholder=ui('search');
  document.getElementById('addr').innerHTML=`Jorge L. Borges 2195 · Palermo, Buenos Aires · <b>${esc(ui('open'))}</b>`;
  document.getElementById('foot').innerHTML=`<p class="slog">${esc(ui('slogan'))}</p><p>${esc(ui('ask'))}</p><p>${esc(ui('prices'))}</p>`;
- document.body.classList.toggle('photos',photos);
+ document.body.classList.toggle('photos',F.fotos&&photos);
  let html='',nav='';
  for(const c of C){
   let rows='',pend='',count=0,sub='';
@@ -395,11 +397,11 @@ function render(){
    const [dEs,dTr]=desc(it),t=tr(it[1]);
    if(!match([it[0],it[1],dEs,it[4]||'',dTr,c.es,c.tr,sub,(c.cols||[]).join(' ')].join(' ')))continue;
    const key=c.id+':'+ix;
-   const p=Array.isArray(it[2])?`<span class="pr pr2"><span>${fmt(it[2][0])}</span><span>${fmt(it[2][1])}</span></span>`:`<span class="pr">${fmt(it[2])}</span><span class="ctl" data-k="${key}"></span>`;
-   const ops=Array.isArray(it[2])&&c.opts?`<div class="opts" data-base="${key}">${c.opts.map((o,oi)=>`<button class="opt" data-k="${key}:${oi}"></button>`).join('')}</div>`:'';
-   const img=it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(c.ic)}<span>${esc(ui('soon'))}</span>`;
+   const p=Array.isArray(it[2])?`<span class="pr pr2"><span>${fmt(it[2][0])}</span><span>${fmt(it[2][1])}</span></span>`:`<span class="pr">${fmt(it[2])}</span>${F.pedido?`<span class="ctl" data-k="${key}"></span>`:''}`;
+   const ops=F.pedido&&Array.isArray(it[2])&&c.opts?`<div class="opts" data-base="${key}">${c.opts.map((o,oi)=>`<button class="opt" data-k="${key}:${oi}"></button>`).join('')}</div>`:'';
+   const ph=F.fotos?`<div class="ph">${it[5]?`<img src="${esc(it[5])}" alt="${esc(it[0])}" loading="lazy">`:`${svgI(c.ic)}<span>${esc(ui('soon'))}</span>`}</div>`:'';
    rows+=pend;pend='';count++;
-   rows+=`<div class="it${it[5]?'':' nofoto'}"><div class="ph">${img}</div><div class="tx"><div class="ln"><span class="nm">${esc(it[0])}</span><span class="dots"></span>${p}</div>${t?`<div class="tr">${esc(t)}</div>`:''}${dEs&&lang==='es'?`<div class="ds">${esc(dEs)}</div>`:''}${dTr?`<div class="ds">${esc(dTr)}</div>`:''}${ops}</div></div>`;
+   rows+=`<div class="it${F.fotos&&!it[5]?' nofoto':''}">${ph}<div class="tx"><div class="ln"><span class="nm">${esc(it[0])}</span><span class="dots"></span>${p}</div>${t?`<div class="tr">${esc(t)}</div>`:''}${dEs&&lang==='es'?`<div class="ds">${esc(dEs)}</div>`:''}${dTr?`<div class="ds">${esc(dTr)}</div>`:''}${ops}</div></div>`;
   }
   if(!count)continue;
   const ct=tr(c.tr);
@@ -415,8 +417,8 @@ function render(){
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){document.querySelectorAll('.cats a').forEach(a=>{const on=a.dataset.id===e.target.id;a.classList.toggle('on',on);if(on){const n=a.parentNode;n.scrollTo({left:a.offsetLeft-n.clientWidth/2+a.clientWidth/2})}})}},{rootMargin:'-40% 0px -55% 0px'});
 function spy(){io.disconnect();document.querySelectorAll('.board').forEach(s=>io.observe(s))}
 document.getElementById('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;try{localStorage.setItem('pdp-lang',lang)}catch(_){}render()});
-document.getElementById('tog').addEventListener('click',()=>{photos=!photos;try{localStorage.setItem('pdp-photos',photos?'1':'0')}catch(_){}render()});
-document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');render()});
+if(F.fotos)document.getElementById('tog').addEventListener('click',()=>{photos=!photos;try{localStorage.setItem('pdp-photos',photos?'1':'0')}catch(_){}render()});
+if(F.buscador)document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');render()});
 render();
 }
 </script>
