@@ -1,0 +1,25 @@
+name: Deploy a Netlify
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy a Netlify
+        run: |
+          zip -r deploy.zip . \
+            --exclude "*.DS_Store" \
+            --exclude "docs/*" \
+            --exclude ".git/*" \
+            --exclude ".github/*"
+          curl -s -X POST \
+            "https://api.netlify.com/api/v1/sites/${{ secrets.NETLIFY_SITE_ID }}/deploys" \
+            -H "Authorization: Bearer ${{ secrets.NETLIFY_TOKEN }}" \
+            -H "Content-Type: application/zip" \
+            --data-binary @deploy.zip \
+            | grep -o '"state":"[^"]*"'
