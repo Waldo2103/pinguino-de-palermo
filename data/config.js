@@ -13,7 +13,7 @@ window.FLAGS = {
   carrusel: true,       // sección de destacados según la hora
   buscador: true,       // campo de búsqueda
   pedido: true,         // "Mi pedido" y pantalla del mozo
-  logoNuevo: false,     // logo nuevo (pedir archivo a Waldo antes de activar)
+  logoNuevo: true,      // logo real del local (aprobado)
 };
 (function () {
   var m = location.hash.match(/^#flags-(.+)/);

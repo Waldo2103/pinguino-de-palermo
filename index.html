@@ -21,8 +21,8 @@
 html{scroll-padding-top:132px}
 body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
-.hero{padding:clamp(18px,4vw,40px) max(4vw,12px) 18px;display:grid;justify-items:center;gap:10px;background:linear-gradient(var(--wall),var(--wall2))}
-.hero svg{width:min(760px,100%);height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
+.hero{padding:clamp(18px,4vw,40px) max(4vw,12px) 18px;display:grid;justify-items:center;gap:10px;background:linear-gradient(var(--wall),var(--wall2));color-scheme:light}
+.hero svg,.hero img.logo{width:min(760px,100%);height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
 .addr{font:500 15px/1.3 Oswald,sans-serif;letter-spacing:.02em;text-align:center;color:var(--ink)}
 .addr b{font-family:Lobster,cursive;font-weight:400;font-size:19px;letter-spacing:0}
 .bar{position:sticky;top:0;z-index:5;background:var(--board);color:var(--cream);border-bottom:3px solid var(--blue);box-shadow:0 2px 0 #fff inset,0 6px 14px rgba(0,0,0,.25)}
@@ -148,51 +148,7 @@ footer .slog{font:400 26px Lobster,cursive}
 </head>
 <body>
 <header class="hero">
-<svg viewBox="0 0 760 330" role="img" aria-label="El Pingüino de Palermo">
- <defs>
-  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4cf63"/><stop offset=".55" stop-color="#d9a12b"/><stop offset="1" stop-color="#9b6b14"/></linearGradient>
-  <path id="sc" d="M0 0c30-34 92-40 120-6 18 22 0 52-26 46-22-5-22-34-2-38" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>
-  <path id="leaf" d="M0 0c18-22 50-26 70-10-22 0-44 6-70 10z" fill="url(#g)"/>
- </defs>
- <rect x="6" y="6" width="748" height="318" rx="10" fill="#2f86d6"/>
- <rect x="14" y="14" width="732" height="302" rx="6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 9"/>
- <rect x="24" y="24" width="712" height="282" rx="4" fill="#141412"/>
- <rect x="40" y="40" width="680" height="250" rx="4" fill="none" stroke="#b7861f" stroke-width="3"/>
- <g transform="translate(62 70)"><use href="#sc"/></g>
- <g transform="translate(698 70) scale(-1 1)"><use href="#sc"/></g>
- <g transform="translate(62 262) scale(1 -1)"><use href="#sc"/></g>
- <g transform="translate(698 262) scale(-1 -1)"><use href="#sc"/></g>
- <g transform="translate(196 214)"><use href="#leaf"/></g><g transform="translate(564 214) scale(-1 1)"><use href="#leaf"/></g>
- <!-- pingüino con chopp -->
- <g transform="translate(380 118)">
-  <ellipse cx="0" cy="96" rx="40" ry="7" fill="#000" opacity=".5"/>
-  <path d="M-30 90c-12-40-8-92 8-118 10-17 34-17 44 0 16 26 20 78 8 118z" fill="#1d1d1b" stroke="#3a3a36" stroke-width="2"/>
-  <path d="M-16 86c-8-34-6-74 6-96 6-10 14-10 20 0 12 22 14 62 6 96z" fill="#f6f2e6"/>
-  <circle cx="-6" cy="-30" r="3.6" fill="#f6f2e6"/><circle cx="-6" cy="-30" r="1.8" fill="#111"/>
-  <path d="M6 -26l26 6-26 6z" fill="#e2b23a"/>
-  <path d="M-30 6c-14 14-18 36-14 52 8-12 14-30 18-44z" fill="#1d1d1b"/>
-  <path d="M26 4c14 4 22 14 24 22" stroke="#1d1d1b" stroke-width="11" stroke-linecap="round" fill="none"/>
-  <rect x="44" y="12" width="26" height="34" rx="3" fill="#e9b53c" stroke="#fff" stroke-width="2.5"/>
-  <path d="M70 20c10 0 10 18 0 18" stroke="#fff" stroke-width="3" fill="none"/>
-  <path d="M42 14c2-10 30-10 30 0z" fill="#fff"/>
-  <path d="M-14 92h12M4 92h12" stroke="#e2b23a" stroke-width="5" stroke-linecap="round"/>
- </g>
- <!-- cintas celeste y blanca -->
- <g>
-  <path d="M150 52h460l-14 20 14 20H150l14-20z" fill="#74b9ea"/><path d="M150 66h460v12H150z" fill="#fff" opacity=".9"/>
-  <path d="M168 50h424v44H168z" fill="#c8302c" stroke="#e2b23a" stroke-width="3"/>
-  <text x="380" y="83" text-anchor="middle" font-family="Rye,serif" font-size="27" fill="#f6ecc9" letter-spacing="1">EL PINGÜINO DE PALERMO</text>
- </g>
- <g font-family="Lobster,cursive" fill="#e2b23a" font-size="30">
-  <text x="150" y="160" text-anchor="middle">Parrilla</text><text x="150" y="196" text-anchor="middle" font-size="22" fill="#f6ecc9">y bodegón</text>
-  <text x="610" y="160" text-anchor="middle">Cervecería</text><text x="610" y="196" text-anchor="middle" font-size="22" fill="#f6ecc9">y cafetería</text>
- </g>
- <g>
-  <path d="M196 246h368l-16 15 16 15H196l16-15z" fill="#f6ecc9"/>
-  <text x="380" y="268" text-anchor="middle" font-family="Oswald,sans-serif" font-weight="600" font-size="19" fill="#141412" letter-spacing="2">ACÁ SE MORFA MUY BIEN</text>
- </g>
- <g fill="#3a8fd9"><circle cx="118" cy="232" r="7"/><circle cx="642" cy="232" r="7"/></g><g fill="#c8302c"><circle cx="118" cy="232" r="2.5"/><circle cx="642" cy="232" r="2.5"/></g>
-</svg>
+<img src="logo.png" alt="El Pingüino de Palermo" class="logo">
 <div class="addr" id="addr"></div>
 </header>
 
