@@ -286,8 +286,8 @@ const REQ=['Sin sal|No salt|Sem sal|Sans sel|Senza sale|Ohne Salz|Без сол�
 
 const ITEMS={};
 for(const c of C)c.items.forEach((it,ix)=>{if(it[0]==='#')return;const k=c.id+':'+ix;
- if(Array.isArray(it[2])&&c.opts)c.opts.forEach((o,oi)=>{ITEMS[k+':'+oi]=c.id==='pastas'?{n:o[0],t:o[1],chip:o[0],chipt:o[1],o:it[0],ot:it[1],p:it[2][o[2]]}:{n:'Pizza '+it[0],t:it[1]?'Pizza '+it[1].split('|').join('|Pizza '):'',chip:o[0],chipt:o[1],o:o[0],ot:o[1],p:it[2][o[2]]}});else ITEMS[k]={n:it[0],t:it[1],p:it[2]}});
-for(const fk in FEAT)FEAT[fk].items.forEach((it,i)=>{ITEMS['f-'+fk+':'+i]={n:it[0],t:it[1],p:it[2]}});
+ if(Array.isArray(it[2])&&c.opts)c.opts.forEach((o,oi)=>{ITEMS[k+':'+oi]=c.id==='pastas'?{n:o[0],t:o[1],chip:o[0],chipt:o[1],o:it[0],ot:it[1],p:it[2][o[2]],sec:c.es}:{n:'Pizza '+it[0],t:it[1]?'Pizza '+it[1].split('|').join('|Pizza '):'',chip:o[0],chipt:o[1],o:o[0],ot:o[1],p:it[2][o[2]],sec:c.es}});else ITEMS[k]={n:it[0],t:it[1],p:it[2],sec:c.es}});
+for(const fk in FEAT)FEAT[fk].items.forEach((it,i)=>{ITEMS['f-'+fk+':'+i]={n:it[0],t:it[1],p:it[2],sec:FEAT[fk].es}});
 let cart={},order=[],note='',reqs=[];
 try{const s=JSON.parse(localStorage.getItem('pdp-cart')||'null');if(s&&Date.now()-s.ts<6*3600e3){cart=s.cart||{};order=(s.order||[]).filter(k=>cart[k]&&ITEMS[k]);note=s.note||'';reqs=(s.reqs||[]).filter(i=>REQ[i])}}catch(e){}
 const save=()=>{try{localStorage.setItem('pdp-cart',JSON.stringify({ts:Date.now(),cart,order,note,reqs}))}catch(e){}};
@@ -317,7 +317,7 @@ function openSheet(){document.getElementById('sheet').hidden=false;renderSheet()
 function closeSheet(){document.getElementById('sheet').hidden=true;document.body.style.overflow=''}
 function showMozo(){
  const z=document.getElementById('mozo');
- z.innerHTML=`<div class="mtop"><button class="bk" data-x="mozo-back" aria-label="Volver">←</button><h3>Pedido</h3></div>${order.map(k=>{const it=ITEMS[k];return `<div class="ml"><b>${cart[k]} ×</b><span>${esc(it.n)}${it.o?`<small>${esc(it.o)}</small>`:''}</span></div>`}).join('')}${reqs.length?`<div class="nota"><b>Aclaraciones:</b><ul>${reqs.map(i=>`<li>${esc(REQ[i].split('|')[0])}</li>`).join('')}</ul></div>`:''}${note.trim()?`<div class="nota"><b>Escrito por el cliente${lang!=='es'?' (en '+esc({en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán',ru:'ruso'}[lang])+')':''}:</b><br>${esc(note)}</div>`:''}<div class="tot"><span>Total</span><span>${fmt(total())}</span></div>`;
+ z.innerHTML=`<div class="mtop"><button class="bk" data-x="mozo-back" aria-label="Volver">←</button><h3>Pedido</h3></div>${order.map(k=>{const it=ITEMS[k];return `<div class="ml"><b>${cart[k]} ×</b><span>${esc(it.n)}${it.o?`<small>${esc(it.o)}</small>`:''}${it.sec?`<small style="color:#999">${esc(it.sec)}</small>`:''}</span></div>`}).join('')}${reqs.length?`<div class="nota"><b>Aclaraciones:</b><ul>${reqs.map(i=>`<li>${esc(REQ[i].split('|')[0])}</li>`).join('')}</ul></div>`:''}${note.trim()?`<div class="nota"><b>Escrito por el cliente${lang!=='es'?' (en '+esc({en:'inglés',pt:'portugués',fr:'francés',it:'italiano',de:'alemán',ru:'ruso'}[lang])+')':''}:</b><br>${esc(note)}</div>`:''}<div class="tot"><span>Total</span><span>${fmt(total())}</span></div>`;
  z.hidden=false;
 }
 document.addEventListener('click',e=>{
